@@ -168,18 +168,26 @@ test('computeGroundedCharacterY keeps Pip the Star and characters strictly at or
 });
 
 test('filterStickerProducts filters STICKER_COLLECTIONS by category accurately', () => {
-  assert.equal(filterStickerProducts(STICKER_COLLECTIONS, 'all').length, 4);
+  assert.equal(filterStickerProducts(STICKER_COLLECTIONS, 'all').length, 7);
   const dieCut = filterStickerProducts(STICKER_COLLECTIONS, 'die-cut');
-  assert.equal(dieCut.length, 2);
+  assert.equal(dieCut.length, 3);
   assert.ok(dieCut.every((s) => s.category === 'die-cut'));
 
   const sheets = filterStickerProducts(STICKER_COLLECTIONS, 'sheet');
-  assert.equal(sheets.length, 1);
-  assert.equal(sheets[0].id, 'sticker-strawberry-beret-sheet');
+  assert.equal(sheets.length, 3);
+  assert.ok(sheets.every((s) => s.category === 'sheet'));
+  assert.ok(sheets.some((s) => s.id === 'sticker-holiday-cheer-sheet'));
+  assert.ok(sheets.some((s) => s.id === 'sticker-winter-sparkle-sheet'));
+  assert.ok(sheets.some((s) => s.id === 'sticker-strawberry-beret-sheet'));
 
   const bundles = filterStickerProducts(STICKER_COLLECTIONS, 'bundle');
   assert.equal(bundles.length, 1);
   assert.equal(bundles[0].id, 'sticker-complete-collector-bundle');
+
+  const holidayImages = STICKER_COLLECTIONS.map((s) => s.primaryImage);
+  assert.ok(holidayImages.includes('./assets/aistudio/image_eefbb8d2.png'));
+  assert.ok(holidayImages.includes('./assets/aistudio/image_f745b0b7.png'));
+  assert.ok(holidayImages.includes('./assets/aistudio/image_3b807334.png'));
 });
 
 test('calculateStudioBagSummary computes item count, subtotal, and free shipping threshold', () => {
@@ -257,20 +265,45 @@ test('calculateStudioBagSummary includes Digital Combo packs accurately', () => 
 });
 
 test('filterLaptopStickers filters LAPTOP_STICKER_PACKS by finish accurately', () => {
-  assert.equal(LAPTOP_STICKER_PACKS.length, 4);
-  assert.equal(filterLaptopStickers(LAPTOP_STICKER_PACKS, 'all').length, 4);
+  assert.equal(LAPTOP_STICKER_PACKS.length, 13);
+  assert.equal(filterLaptopStickers(LAPTOP_STICKER_PACKS, 'all').length, 13);
 
   const matte = filterLaptopStickers(LAPTOP_STICKER_PACKS, 'matte');
-  assert.equal(matte.length, 2);
+  assert.equal(matte.length, 6);
   assert.ok(matte.every((p) => p.finish === 'matte'));
 
   const holo = filterLaptopStickers(LAPTOP_STICKER_PACKS, 'holographic');
-  assert.equal(holo.length, 1);
-  assert.equal(holo[0].id, 'laptop-sticker-moon-desk');
+  assert.equal(holo.length, 3);
+  assert.ok(holo.every((p) => p.finish === 'holographic'));
+  assert.ok(holo.some((p) => p.id === 'laptop-sticker-y2k-chrome-holo'));
+  assert.ok(holo.some((p) => p.id === 'laptop-sticker-arcade-rgb-gamer'));
+  assert.ok(holo.some((p) => p.id === 'laptop-sticker-moon-desk'));
 
   const lidSets = filterLaptopStickers(LAPTOP_STICKER_PACKS, 'lid-set');
-  assert.equal(lidSets.length, 1);
-  assert.equal(lidSets[0].id, 'laptop-sticker-full-crew-lid');
+  assert.equal(lidSets.length, 4);
+  assert.ok(lidSets.every((p) => p.finish === 'lid-set'));
+  assert.ok(lidSets.some((p) => p.id === 'laptop-sticker-midnight-cat-moods'));
+  assert.ok(lidSets.some((p) => p.id === 'laptop-sticker-wfh-coder-lid'));
+  assert.ok(lidSets.some((p) => p.id === 'laptop-sticker-cozy-bean-moods'));
+  assert.ok(lidSets.some((p) => p.id === 'laptop-sticker-full-crew-lid'));
+
+  const packImages = LAPTOP_STICKER_PACKS.map((p) => p.image);
+  for (const filename of [
+    'image_ea093590.png',
+    'image_821b412d.png',
+    'image_3209928f.png',
+    'image_3564c220.png',
+    'image_cd500aad.png',
+    'image_0fb53643.png',
+    'image_fab3011a.png',
+    'image_48cb325c.png',
+    'image_3c73c636.png',
+  ]) {
+    assert.ok(
+      packImages.includes(`./assets/aistudio/${filename}`),
+      `Expected LAPTOP_STICKER_PACKS to include ./assets/aistudio/${filename}`
+    );
+  }
 });
 
 test('calculateStudioBagSummary includes Laptop Sticker packs accurately', () => {
@@ -374,8 +407,23 @@ test('isNewArrival highlights products added within the last 30 days only', () =
   const newStickers = STICKER_COLLECTIONS.filter((s) => isNewArrival(s.addedAt, refDate, 30));
   assert.equal(newStickers.length, 2);
 
+  const decemberNewStickers = STICKER_COLLECTIONS.filter((s) =>
+    isNewArrival(s.addedAt, '2026-12-02', 30)
+  );
+  assert.ok(decemberNewStickers.some((s) => s.id === 'sticker-holiday-cheer-sheet'));
+  assert.ok(decemberNewStickers.some((s) => s.id === 'sticker-winter-sparkle-sheet'));
+  assert.ok(decemberNewStickers.some((s) => s.id === 'sticker-cozy-cocoa-party-pack'));
+
   const newLaptopDecals = LAPTOP_STICKER_PACKS.filter((p) => isNewArrival(p.addedAt, refDate, 30));
   assert.equal(newLaptopDecals.length, 2);
+
+  const decemberNewLaptopDecals = LAPTOP_STICKER_PACKS.filter((p) =>
+    isNewArrival(p.addedAt, '2026-12-02', 30)
+  );
+  assert.ok(decemberNewLaptopDecals.length >= 9);
+  assert.ok(decemberNewLaptopDecals.some((p) => p.id === 'laptop-sticker-y2k-chrome-holo'));
+  assert.ok(decemberNewLaptopDecals.some((p) => p.id === 'laptop-sticker-coding-girlie-stem'));
+  assert.ok(decemberNewLaptopDecals.some((p) => p.id === 'laptop-sticker-cozy-bean-moods'));
 
   const newBedding = KIDS_BEDDING_COLLECTION.filter((b) => isNewArrival(b.addedAt, refDate, 30));
   assert.equal(newBedding.length, 2);
