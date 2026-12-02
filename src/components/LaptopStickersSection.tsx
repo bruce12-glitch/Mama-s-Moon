@@ -1,11 +1,15 @@
 import React from 'react';
-import { LaptopStickerFinish, LaptopStickerProduct } from '../data/moonMeshData';
+import {
+  LAPTOP_STICKER_PACKS,
+  LaptopStickerFinish,
+  LaptopStickerProduct,
+} from '../data/moonMeshData';
 import { BrandName } from './BrandName';
 import { WishlistHeartButton } from './WishlistHeartButton';
 import { isNewArrival } from '../utils/moonMeshLogic';
 
 const LAPTOP_FINISH_TABS: { id: LaptopStickerFinish; label: string }[] = [
-  { id: 'all', label: 'All Decals (4)' },
+  { id: 'all', label: `All Decals (${LAPTOP_STICKER_PACKS.length})` },
   { id: 'matte', label: 'Matte Vinyl' },
   { id: 'holographic', label: 'Holographic' },
   { id: 'lid-set', label: 'Laptop Lid Sets' },
