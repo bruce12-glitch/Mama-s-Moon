@@ -14,14 +14,14 @@ interface HeroCarouselProps {
 }
 
 const CONFETTI_PIECES = [
-  { id: 1, color: '#F5C856', top: '12%', left: '5%', rot: '-18deg', delay: '0s', dur: '5.2s' },
-  { id: 2, color: '#DF4B72', top: '13%', left: '32%', rot: '22deg', delay: '0.7s', dur: '6.1s' },
-  { id: 3, color: '#6BB4E8', top: '20%', left: '47%', rot: '-12deg', delay: '1.3s', dur: '5.6s' },
-  { id: 4, color: '#F5C856', top: '52%', left: '3%', rot: '28deg', delay: '0.4s', dur: '6.4s' },
-  { id: 5, color: '#DF4B72', top: '82%', left: '14%', rot: '-24deg', delay: '1.8s', dur: '5.8s' },
-  { id: 6, color: '#F5C856', top: '80%', left: '38%', rot: '15deg', delay: '1.1s', dur: '5.4s' },
-  { id: 7, color: '#6BB4E8', top: '44%', left: '94%', rot: '-20deg', delay: '0.9s', dur: '6.0s' },
-  { id: 8, color: '#DF4B72', top: '76%', left: '91%', rot: '19deg', delay: '2.1s', dur: '5.5s' },
+  { id: 1, color: '#F5C95D', top: '8%', left: '5%', rot: '-18deg', delay: '0s', dur: '5.2s' },
+  { id: 2, color: '#70B5E8', top: '9%', left: '32%', rot: '22deg', delay: '0.7s', dur: '6.1s' },
+  { id: 3, color: '#7BC697', top: '18%', left: '47%', rot: '-12deg', delay: '1.3s', dur: '5.6s' },
+  { id: 4, color: '#F5C95D', top: '52%', left: '3%', rot: '28deg', delay: '0.4s', dur: '6.4s' },
+  { id: 5, color: '#70B5E8', top: '88%', left: '14%', rot: '-24deg', delay: '1.8s', dur: '5.8s' },
+  { id: 6, color: '#F5C95D', top: '86%', left: '38%', rot: '15deg', delay: '1.1s', dur: '5.4s' },
+  { id: 7, color: '#7BC697', top: '44%', left: '94%', rot: '-20deg', delay: '0.9s', dur: '6.0s' },
+  { id: 8, color: '#70B5E8', top: '78%', left: '91%', rot: '19deg', delay: '2.1s', dur: '5.5s' },
 ];
 
 export const HeroCarousel: React.FC<HeroCarouselProps> = ({
@@ -145,17 +145,13 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
 
   const getFallbackImage = (slide: HeroSlide) => {
     if (imageErrors[slide.id]) {
-      if (slide.id === 'coloring-treat') return './assets/hero-coloring-treat.jpg';
-      if (slide.id === 'come-join-us') return './assets/hero-come-join-us.jpg';
-      if (
-        slide.id === 'christmas-book-showcase' ||
-        slide.id === 'winter-village-full-banner' ||
-        slide.id === 'winter-village-showcase'
-      ) {
-        return './assets/christmas-new-year-book.png?v=mamas-moon-3';
+      if (slide.id === 'coloring-treat') return '/assets/hero-coloring-treat.jpg';
+      if (slide.id === 'come-join-us') return '/assets/hero-come-join-us.jpg';
+      if (slide.id === 'christmas-book-showcase' || slide.id === 'winter-village-showcase') {
+        return '/assets/christmas-new-year-book.png?v=mamas-moon-3';
       }
-      if (slide.id === 'book-showcase') return './assets/the-little-moon-picnic-book.png?v=mamas-moon-3';
-      return './assets/color-together.webp';
+      if (slide.id === 'book-showcase') return '/assets/the-little-moon-picnic-book.png?v=mamas-moon-3';
+      return '/assets/color-together.webp';
     }
     return slide.image;
   };
@@ -164,14 +160,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
     <section
       ref={heroRef}
       className={`hero-carousel relative isolate w-full overflow-hidden transition-colors duration-700 ${activeSlide.themeClass}`}
-      style={
-        {
-          backgroundColor: activeSlide.bgColor,
-          ['--hero-accent' as string]: activeTrimPalette.base,
-          ['--hero-accent-dark' as string]: activeTrimPalette.dark,
-          ['--hero-accent-light' as string]: activeTrimPalette.light,
-        } as React.CSSProperties
-      }
+      style={{ backgroundColor: activeSlide.bgColor }}
       aria-roledescription="carousel"
       aria-label="Featured Mama's Moon books and stories"
       onKeyDown={handleKeyDown}
@@ -210,19 +199,16 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
         )}
       </div>
 
-      {/* Slides Viewport with seamlessly overlaid scalloped top & bottom trims */}
-      <div className="hero-slides-stage relative w-full">
-        <HeroScallopTrim position="top" palette={activeTrimPalette} />
+      {/* Top Woven-Linen Scalloped Trim (Mama's Moon Palette) */}
+      <HeroScallopTrim position="top" palette={activeTrimPalette} />
+
+      {/* Slides Viewport */}
+      <div className="hero-slides-stage relative mx-auto w-full max-w-[1600px]">
         {HERO_SLIDES.map((slide, index) => {
           const transitionState = getHeroSlideTransitionState(index, activeIndex, previousIndex);
           const isCurrent = transitionState === 'active';
           const imgSrc = getFallbackImage(slide);
           const slideBook = getSlideBook(slide);
-          const isFullBleedBanner =
-            slide.layout === 'book-showcase' &&
-            (slide.id === 'christmas-book-showcase' ||
-              slide.id === 'winter-village-full-banner' ||
-              slide.id === 'book-showcase');
 
           return (
             <div
@@ -240,9 +226,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
                   ? 'is-exiting'
                   : 'is-inactive'
               } ${
-                isFullBleedBanner
-                  ? 'layout-book-showcase layout-full-bleed-banner'
-                  : slide.layout === 'book-showcase'
+                slide.layout === 'book-showcase'
                   ? 'layout-book-showcase'
                   : slide.layout === 'centered'
                   ? 'layout-centered'
@@ -250,22 +234,21 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
               }`}
             >
               {slide.layout === 'book-showcase' && slide.id === 'winter-village-showcase' ? (
-                /* Full-Bleed Editorial Feature Split for 16:9 Winter Village Scene */
-                <div className="hero-editorial-showcase">
+                /* Crisp Editorial Feature Split for 16:9 Winter Village Scene (zero blur, zero cropping) */
+                <div className="hero-editorial-showcase shell">
                   <div className="hero-editorial-frame">
                     <img
                       src={imgSrc}
                       fetchPriority={index === 0 ? 'high' : 'auto'}
                       alt={slide.imageAlt || `${slideBook.title} — Mama's Moon Book Showcase`}
-                      referrerPolicy="no-referrer"
                       className="hero-editorial-img"
                       onClick={() => onPreviewBook(slideBook)}
                     />
                   </div>
                   <div className="hero-editorial-copy">
-                    <p className="hero-winter-eyebrow">
-                      <span className="hero-winter-eyebrow-rule" aria-hidden="true" />
-                      Winter Edition
+                    <p className="eyebrow">
+                      <BrandName />
+                      {' · Winter Village Edition'}
                     </p>
                     <h1 id={isCurrent ? 'hero-title' : undefined} className="hero-editorial-heading">
                       Follow Miso &amp; Friends Around Winter Village
@@ -273,7 +256,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
                     <p className="hero-editorial-subtitle">{slide.subtitle}</p>
                     <div className="hero-editorial-actions">
                       <a
-                        className="button button-winter-primary whitespace-nowrap shrink-0"
+                        className="button button-ink whitespace-nowrap shrink-0"
                         href={slide.primaryCta.href}
                         onClick={(e) => handleCtaClick(e, slide.primaryCta, slideBook)}
                         tabIndex={isCurrent ? 0 : -1}
@@ -284,7 +267,69 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
                         </svg>
                       </a>
                       <a
-                        className="button button-winter-secondary whitespace-nowrap shrink-0"
+                        className="button button-paper whitespace-nowrap shrink-0"
+                        href={slide.secondaryCta.href}
+                        onClick={(e) => handleCtaClick(e, slide.secondaryCta, slideBook)}
+                        tabIndex={isCurrent ? 0 : -1}
+                      >
+                        {slide.secondaryCta.label}
+                      </a>
+                    </div>
+                    {slide.signoff && (
+                      <p className="hero-signoff">
+                        {slide.signoff.replace('♡', '')}{' '}
+                        {slide.signoff.includes('♡') && <span aria-hidden="true">♡</span>}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ) : slide.layout === 'book-showcase' && slide.id === 'book-showcase' ? (
+                /* Seamlessly Merged Grand Opening Showcase directly on the Mama's Moon storefront canvas */
+                <div className="hero-grand-opening shell">
+                  <div className="hero-grand-opening-stage">
+                    <button
+                      type="button"
+                      className="hero-grand-opening-book-btn"
+                      onClick={() => onPreviewBook(slideBook)}
+                      aria-label={`Peek inside ${slideBook.title}`}
+                      tabIndex={isCurrent ? 0 : -1}
+                    >
+                      <img
+                        src={slideBook.standingImage || slideBook.coverImage}
+                        alt={`${slideBook.title} — 3D hardcover story coloring book by Mama's Moon`}
+                        className="hero-grand-opening-book"
+                      />
+                    </button>
+                    <div className="hero-grand-opening-shadow" aria-hidden="true" />
+                  </div>
+
+                  <div className="hero-grand-opening-copy">
+                    <p className="eyebrow">
+                      <BrandName />
+                      {' · Grand Opening'}
+                    </p>
+                    <h1 id={isCurrent ? 'hero-title' : undefined} className="hero-grand-opening-heading">
+                      <span className="hero-grand-opening-kicker">Grand Opening</span>
+                      <span className="hero-grand-opening-title">The Little Moon Picnic</span>
+                    </h1>
+                    <p className="hero-editorial-subtitle">{slide.subtitle}</p>
+                    <p className="hero-grand-opening-specs">
+                      40 Hand-Drawn Pages · Physical &amp; Printable PDF · Ages 6–9
+                    </p>
+                    <div className="hero-editorial-actions">
+                      <a
+                        className="button button-ink whitespace-nowrap shrink-0"
+                        href={slide.primaryCta.href}
+                        onClick={(e) => handleCtaClick(e, slide.primaryCta, slideBook)}
+                        tabIndex={isCurrent ? 0 : -1}
+                      >
+                        {slide.primaryCta.label}
+                        <svg className="icon" aria-hidden="true">
+                          <use href="#arrow" />
+                        </svg>
+                      </a>
+                      <a
+                        className="button button-paper whitespace-nowrap shrink-0"
                         href={slide.secondaryCta.href}
                         onClick={(e) => handleCtaClick(e, slide.secondaryCta, slideBook)}
                         tabIndex={isCurrent ? 0 : -1}
@@ -301,59 +346,27 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
                   </div>
                 </div>
               ) : slide.layout === 'book-showcase' ? (
-                /* Full-Bleed Panoramic Book Showcase Stage (Christmas, Winter Village Tabletop, Mama's Moon Cozy Cafe) */
-                <div
-                  className={`cocowyo-showcase-banner-wrap ${
-                    slide.id === 'winter-village-full-banner'
-                      ? 'is-winter-tabletop-banner'
-                      : slide.id === 'book-showcase'
-                      ? 'is-cozy-cafe-banner'
-                      : 'is-christmas-banner'
-                  }`}
-                >
+                /* Full-Bleed Panoramic Book Showcase Stage */
+                <div className="cocowyo-showcase-banner-wrap">
                   <h1 id={isCurrent ? 'hero-title' : undefined} className="sr-only">
-                    Mama&apos;s Moon — {slide.titleLines.join(' ')} · {slideBook.title}
+                    Mama&apos;s Moon — {slideBook.stageTagline} {slideBook.title}
                   </h1>
 
-                  <div
-                    className={`cocowyo-banner-figure ${
-                      slide.id === 'winter-village-full-banner'
-                        ? 'cocowyo-banner-figure--wood'
-                        : slide.id === 'book-showcase'
-                        ? 'cocowyo-banner-figure--cafe'
-                        : 'cocowyo-banner-figure--full'
-                    }`}
-                  >
+                  <div className="cocowyo-banner-figure">
                     <img
                       src={imgSrc}
                       fetchPriority={index === 0 ? 'high' : 'auto'}
                       alt={slide.imageAlt || `${slideBook.title} — Mama's Moon Book Showcase`}
-                      referrerPolicy="no-referrer"
-                      className={`cocowyo-banner-img ${
-                        slide.id === 'winter-village-full-banner'
-                          ? 'cocowyo-banner-img--wood'
-                          : slide.id === 'book-showcase'
-                          ? 'cocowyo-banner-img--cafe'
-                          : 'cocowyo-banner-img--full'
-                      }`}
+                      className="cocowyo-banner-img"
                       onClick={() => onPreviewBook(slideBook)}
                     />
 
                     <button
                       type="button"
-                      className={`cocowyo-banner-book-hotspot ${
-                        slide.id === 'winter-village-full-banner'
-                          ? 'is-tabletop-hotspot'
-                          : slide.id === 'book-showcase'
-                          ? 'is-cafe-hotspot'
-                          : 'is-christmas-hotspot'
-                      }`}
+                      className="cocowyo-banner-book-hotspot"
                       aria-label={`Peek inside ${slideBook.title}`}
                       onClick={() => onPreviewBook(slideBook)}
-                      tabIndex={isCurrent ? 0 : -1}
-                    >
-                      <span className="cocowyo-hotspot-cue">Peek inside ↗</span>
-                    </button>
+                    />
                   </div>
                 </div>
               ) : slide.layout === 'centered' ? (
@@ -498,10 +511,12 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
             </div>
           );
         })}
-        <HeroScallopTrim position="bottom" palette={activeTrimPalette} />
       </div>
 
-      {/* Crisp White Bottom Pagination Controls Strip */}
+      {/* Bottom Woven-Linen Scalloped Trim overhanging the white pagination strip */}
+      <HeroScallopTrim position="bottom" palette={activeTrimPalette} />
+
+      {/* Coco Wyo-inspired White Bottom Pagination Dots Strip (Pause button removed) */}
       <div className="hero-pagination-bar" role="region" aria-label="Hero slide controls">
         <div className="shell flex items-center justify-center gap-3 py-2.5">
           <button
@@ -547,10 +562,6 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
           >
             ›
           </button>
-
-          <span className="hero-slide-counter tabular-nums" aria-live="polite">
-            {String(activeIndex + 1).padStart(2, '0')} / {String(totalSlides).padStart(2, '0')}
-          </span>
         </div>
       </div>
     </section>

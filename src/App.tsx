@@ -36,7 +36,6 @@ import {
   toggleSavedBookId,
   parseWishlistIds,
   isNewArrival,
-  getActiveNavSection,
 } from './utils/moonMeshLogic';
 import { forestAudio } from './utils/forestAudio';
 import { HeroCarousel } from './components/HeroCarousel';
@@ -76,17 +75,6 @@ const STICKER_FILTER_TABS: { id: StickerCategory; label: string }[] = [
   { id: 'die-cut', label: 'Die-Cut Vinyl Packs' },
   { id: 'sheet', label: 'Kiss-Cut Sheets' },
   { id: 'bundle', label: 'Collector Bundles' },
-];
-
-const NAV_ITEMS: { id: string; label: string }[] = [
-  { id: 'books', label: 'Books' },
-  { id: 'digital', label: 'Digital' },
-  { id: 'collections', label: 'Stickers' },
-  { id: 'laptop-stickers', label: 'Laptop Decals' },
-  { id: 'kids-bedding', label: 'Kids Bedding' },
-  { id: 'digital-books', label: 'PDFs' },
-  { id: 'color', label: 'Free Studio' },
-  { id: 'faq', label: 'FAQs' },
 ];
 
 function BrandWordmark({ variant = 'header' }: { variant?: 'header' | 'footer' }) {
@@ -157,71 +145,8 @@ export default function App() {
     }
   }, [wishlistIds]);
 
-  const [activeNavId, setActiveNavId] = useState<string | null>(null);
-  const [studioToast, setStudioToast] = useState<{
-    message: string;
-    actionLabel: string;
-    actionType: 'bag' | 'wishlist';
-  } | null>(null);
-  const toastTimerRef = useRef<number | null>(null);
-
-  const productTitleLookup = useMemo(() => {
-    const map: Record<string, string> = {};
-    for (const b of BOOKS) map[b.id] = b.title;
-    for (const s of STICKER_COLLECTIONS) map[s.id] = s.title;
-    for (const l of LAPTOP_STICKER_PACKS) map[l.id] = l.title;
-    for (const k of KIDS_BEDDING_COLLECTION) map[k.id] = k.title;
-    for (const d of DIGITAL_PDF_BOOKS) map[d.id] = d.title;
-    for (const c of DIGITAL_COMBO_PACKS) map[c.id] = c.title;
-    return map;
-  }, []);
-
-  const showToast = (message: string, actionLabel: string, actionType: 'bag' | 'wishlist') => {
-    if (toastTimerRef.current) {
-      window.clearTimeout(toastTimerRef.current);
-    }
-    setStudioToast({ message, actionLabel, actionType });
-    toastTimerRef.current = window.setTimeout(() => {
-      setStudioToast(null);
-      toastTimerRef.current = null;
-    }, 2800);
-  };
-
-  useEffect(() => {
-    return () => {
-      if (toastTimerRef.current) {
-        window.clearTimeout(toastTimerRef.current);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    const updateActiveNav = () => {
-      const offsets = NAV_ITEMS.map(({ id }) => {
-        const el = document.getElementById(id);
-        if (!el) return null;
-        return { id, top: el.getBoundingClientRect().top + window.scrollY };
-      }).filter((item): item is { id: string; top: number } => item !== null);
-      setActiveNavId(getActiveNavSection(window.scrollY, offsets, 180));
-    };
-    updateActiveNav();
-    window.addEventListener('scroll', updateActiveNav, { passive: true });
-    window.addEventListener('resize', updateActiveNav, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', updateActiveNav);
-      window.removeEventListener('resize', updateActiveNav);
-    };
-  }, []);
-
   const handleToggleWishlist = (itemId: string) => {
-    const wasSaved = wishlistIds.has(itemId);
     setWishlistIds((prev) => toggleSavedBookId(prev, itemId, VALID_WISHLIST_IDS));
-    const title = productTitleLookup[itemId] || 'Item';
-    showToast(
-      wasSaved ? `Removed "${title}" from wishlist` : `Saved "${title}" to wishlist`,
-      'View Wishlist',
-      'wishlist'
-    );
   };
 
   const handleClearWishlist = () => {
@@ -301,8 +226,6 @@ export default function App() {
       [productId]: (prev[productId] || 0) + 1,
     }));
     setRecentlyAddedId(productId);
-    const title = productTitleLookup[productId] || 'Item';
-    showToast(`Added "${title}" to Studio Bag`, 'Open Bag', 'bag');
     window.setTimeout(() => {
       setRecentlyAddedId((current) => (current === productId ? null : current));
     }, 1500);
@@ -748,15 +671,14 @@ export default function App() {
         </div>
 
         <nav id="main-nav" className="main-nav shell" aria-label="Main">
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              aria-current={activeNavId === item.id ? 'location' : undefined}
-            >
-              {item.label}
-            </a>
-          ))}
+          <a href="#books">Books</a>
+          <a href="#digital">Digital</a>
+          <a href="#collections">Stickers</a>
+          <a href="#laptop-stickers">Laptop Decals</a>
+          <a href="#kids-bedding">Kids Bedding</a>
+          <a href="#digital-books">PDFs</a>
+          <a href="#color">Free Studio</a>
+          <a href="#faq">FAQs</a>
         </nav>
       </header>
 
@@ -793,7 +715,7 @@ export default function App() {
               >
                 <img
                   className="crew-img crew-img-outline"
-                  src="./assets/our-little-crew-outline.webp"
+                  src="/assets/our-little-crew-outline.webp"
                   width={1400}
                   height={467}
                   alt=""
@@ -801,7 +723,7 @@ export default function App() {
                 />
                 <img
                   className="crew-img crew-img-color"
-                  src="./assets/our-little-crew.webp"
+                  src="/assets/our-little-crew.webp"
                   width={1400}
                   height={467}
                   alt=""
@@ -881,26 +803,26 @@ export default function App() {
                     >
                       <span className="cocowyo-book-stage-group">
                         <img
-                          src="./assets/prop-courier-bird.webp"
+                          src="/assets/prop-courier-bird.webp"
                           alt=""
                           aria-hidden="true"
                           className="book-stage-prop prop-courier-bird"
                         />
                         <img
-                          src="./assets/prop-open-easel.webp"
+                          src="/assets/prop-open-easel.webp"
                           alt=""
                           aria-hidden="true"
                           className="book-stage-prop prop-open-easel"
                         />
                         <img
-                          src="./assets/prop-alcohol-marker.webp"
+                          src="/assets/prop-alcohol-marker.webp"
                           alt=""
                           aria-hidden="true"
                           className="book-stage-prop prop-alcohol-marker"
                         />
                         <span className="standing-3d-book-figure">
                           <img
-                            src={book.standingImage || './assets/standing-3d-book.webp?v=mamas-moon-3'}
+                            src={book.standingImage || '/assets/standing-3d-book.webp?v=mamas-moon-3'}
                             width={670}
                             height={745}
                             alt={`${book.title} — 3D hardcover storybook edition`}
@@ -921,20 +843,13 @@ export default function App() {
                     <div className="book-featured-actions">
                       <button
                         type="button"
-                        className="button button-ink whitespace-nowrap shrink-0"
+                        className="button button-ink whitespace-nowrap"
                         onClick={() => setActiveBookPreview(book)}
                       >
                         Peek inside this book{' '}
                         <svg className="icon" aria-hidden="true">
                           <use href="#arrow" />
                         </svg>
-                      </button>
-                      <button
-                        type="button"
-                        className="button button-paper whitespace-nowrap shrink-0"
-                        onClick={() => setIsStudioOpen(true)}
-                      >
-                        Try a free page
                       </button>
                     </div>
                   </div>
@@ -969,12 +884,9 @@ export default function App() {
           totalComboCount={DIGITAL_COMBO_PACKS.length}
           isExpanded={isDigitalExpanded}
           savedIds={wishlistIds}
-          bagQuantities={bagQuantities}
-          recentlyAddedId={recentlyAddedId}
           onToggleExpand={() => setIsDigitalExpanded((prev) => !prev)}
           onToggleSave={handleToggleWishlist}
           onSelectCombo={(combo) => setActiveComboPreview(combo)}
-          onAddToBag={handleAddToBag}
         />
 
         {/* Sticker Collections Storefront Section */}
@@ -1201,13 +1113,8 @@ export default function App() {
               {DIGITAL_PDF_BOOKS.map((pdfBook) => {
                 const isAdded = recentlyAddedId === pdfBook.id;
                 const inBagCount = bagQuantities[pdfBook.id] || 0;
-                const isFeaturedBundle = pdfBook.id === 'pdf-complete-studio-bundle';
                 return (
-                  <article
-                    key={pdfBook.id}
-                    className={`digital-pdf-card ${isFeaturedBundle ? 'digital-pdf-card--featured' : ''}`}
-                    id={pdfBook.id}
-                  >
+                  <article key={pdfBook.id} className="digital-pdf-card" id={pdfBook.id}>
                     <div
                       className="digital-pdf-stage"
                       style={{ background: pdfBook.bgTint }}
@@ -1312,8 +1219,8 @@ export default function App() {
                   ref={inlineVideoRef}
                   className="clip-video"
                   id="inline-coloring-video"
-                  src="./assets/coloring-table.mp4"
-                  poster="./assets/coloring-table-poster.webp"
+                  src="/assets/coloring-table.mp4"
+                  poster="/assets/coloring-table-poster.webp"
                   width={1080}
                   height={1920}
                   autoPlay
@@ -1335,7 +1242,7 @@ export default function App() {
                     }
                   }}
                 >
-                  <a href="./assets/coloring-table.mp4">Watch the coloring clip</a>
+                  <a href="/assets/coloring-table.mp4">Watch the coloring clip</a>
                 </video>
               </div>
               <p id="inline-video-description" className="visually-hidden">
@@ -1374,7 +1281,7 @@ export default function App() {
                 </button>
                 <a
                   className="button button-outline whitespace-nowrap shrink-0"
-                  href="./assets/miso-moon-coloring.pdf"
+                  href="/assets/miso-moon-coloring.pdf"
                   download
                 >
                   <svg className="icon" aria-hidden="true">
@@ -1393,7 +1300,7 @@ export default function App() {
                   <BrandName /> Coloring Club
                 </span>
                 <img
-                  src="./assets/miso-moon-coloring.svg"
+                  src="/assets/miso-moon-coloring.svg"
                   width={1254}
                   height={1254}
                   alt="Miso reading a coloring book on a crescent moon, with stars, a cloud, and a crayon."
@@ -1484,7 +1391,7 @@ export default function App() {
           <div className="shell faq-inner">
             <figure className="faq-art">
               <img
-                src="./assets/books-and-little-moments.webp"
+                src="/assets/books-and-little-moments.webp"
                 width={1100}
                 height={619}
                 alt="Miso peeks out of a box of books while Plum wraps one as a gift."
@@ -1606,7 +1513,7 @@ export default function App() {
         <div className="footer-scene">
           <figure className="footer-illustration">
             <img
-              src="./assets/see-you-on-the-moon.webp"
+              src="/assets/see-you-on-the-moon.webp"
               width={1400}
               height={477}
               alt="Miso and Plum wave goodbye with Pip and Sprout beside their open coloring book."
@@ -1637,7 +1544,7 @@ export default function App() {
               <div>
                 <h2>Coloring Club</h2>
                 <a href="#color">Color online</a>
-                <a href="./assets/miso-moon-coloring.pdf" download>
+                <a href="/assets/miso-moon-coloring.pdf" download>
                   Print the free page
                 </a>
                 <a href="#story">Meet the crew</a>
@@ -1670,37 +1577,6 @@ export default function App() {
           </div>
         </div>
       </footer>
-
-      {/* Floating Commerce Toast Notification */}
-      {studioToast && (
-        <div className="studio-toast" role="status" aria-live="polite">
-          <span className="studio-toast-text">{studioToast.message}</span>
-          <button
-            type="button"
-            className="studio-toast-action whitespace-nowrap shrink-0"
-            onClick={() => {
-              if (studioToast.actionType === 'bag') {
-                setIsBagOpen(true);
-              } else {
-                setIsWishlistOpen(true);
-              }
-              setStudioToast(null);
-            }}
-          >
-            {studioToast.actionLabel}
-          </button>
-          <button
-            type="button"
-            className="studio-toast-close"
-            aria-label="Dismiss notification"
-            onClick={() => setStudioToast(null)}
-          >
-            <svg className="icon" aria-hidden="true">
-              <use href="#close" />
-            </svg>
-          </button>
-        </div>
-      )}
 
       {/* Floating Gift Shortcut Tab */}
       {!giftDismissed && showGiftTab && (

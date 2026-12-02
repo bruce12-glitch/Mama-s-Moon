@@ -262,23 +262,23 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
             <div className="cocowyo-shelf-wood" aria-hidden="true" />
             <div className="cocowyo-book-stage-group" aria-hidden="true">
               <img
-                src="./assets/prop-courier-bird.webp"
+                src="/assets/prop-courier-bird.webp"
                 alt=""
                 className="book-stage-prop prop-courier-bird"
               />
               <img
-                src="./assets/prop-open-easel.webp"
+                src="/assets/prop-open-easel.webp"
                 alt=""
                 className="book-stage-prop prop-open-easel"
               />
               <img
-                src="./assets/prop-alcohol-marker.webp"
+                src="/assets/prop-alcohol-marker.webp"
                 alt=""
                 className="book-stage-prop prop-alcohol-marker"
               />
               <span className="standing-3d-book-figure">
                 <img
-                  src={book.standingImage || './assets/standing-3d-book.webp?v=mamas-moon-3'}
+                  src={book.standingImage || '/assets/standing-3d-book.webp?v=mamas-moon-3'}
                   width={670}
                   height={745}
                   alt=""
@@ -685,14 +685,12 @@ export const DigitalPdfPreviewModal: React.FC<DigitalPdfPreviewModalProps> = ({
 }) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [showColoredSample, setShowColoredSample] = useState(false);
-  const [isPrintFriendly, setIsPrintFriendly] = useState(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (pdfBook && !dialog.open) {
       setShowColoredSample(false);
-      setIsPrintFriendly(false);
       dialog.showModal();
     } else if (!pdfBook && dialog.open) {
       dialog.close();
@@ -716,45 +714,21 @@ export const DigitalPdfPreviewModal: React.FC<DigitalPdfPreviewModalProps> = ({
       </div>
       {pdfBook && (
         <>
-          <div
-            className={`preview-art flex-col gap-3 ${isPrintFriendly ? 'is-print-friendly-digital' : ''}`}
-            style={{ background: isPrintFriendly ? '#FFFFFF' : pdfBook.bgTint }}
-          >
+          <div className="preview-art flex-col gap-3" style={{ background: pdfBook.bgTint }}>
             <div className="pdf-modal-sheet-frame">
               <img
-                src={
-                  isPrintFriendly
-                    ? pdfBook.samplePreviewSvg
-                    : showColoredSample
-                    ? pdfBook.sampleColoredSvg
-                    : pdfBook.samplePreviewSvg
-                }
+                src={showColoredSample ? pdfBook.sampleColoredSvg : pdfBook.samplePreviewSvg}
                 alt={`Sample interior page from ${pdfBook.title}`}
                 className="pdf-modal-sheet-img"
               />
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <button
-                type="button"
-                role="switch"
-                aria-checked={isPrintFriendly}
-                className={`button text-xs py-1.5 px-3.5 whitespace-nowrap ${
-                  isPrintFriendly ? 'button-ink' : 'button-paper'
-                }`}
-                onClick={() => setIsPrintFriendly((prev) => !prev)}
-              >
-                {isPrintFriendly ? 'Print-Friendly B&W: On' : 'Print-Friendly Mode'}
-              </button>
-              {!isPrintFriendly && (
-                <button
-                  type="button"
-                  className="button button-paper text-xs py-1.5 px-3.5 whitespace-nowrap"
-                  onClick={() => setShowColoredSample((prev) => !prev)}
-                >
-                  {showColoredSample ? 'View Blank Line Art' : 'Preview Colored Example'}
-                </button>
-              )}
-            </div>
+            <button
+              type="button"
+              className="button button-paper text-xs py-1.5 px-3.5 whitespace-nowrap"
+              onClick={() => setShowColoredSample((prev) => !prev)}
+            >
+              {showColoredSample ? 'View Blank Printable Line Art' : 'Preview Colored Example'}
+            </button>
           </div>
           <div className="preview-copy">
             <p className="eyebrow">
@@ -825,14 +799,12 @@ export const DigitalComboPreviewModal: React.FC<DigitalComboPreviewModalProps> =
 }) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [showColoredSample, setShowColoredSample] = useState(false);
-  const [isPrintFriendly, setIsPrintFriendly] = useState(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (combo && !dialog.open) {
       setShowColoredSample(false);
-      setIsPrintFriendly(false);
       dialog.showModal();
     } else if (!combo && dialog.open) {
       dialog.close();
@@ -856,51 +828,25 @@ export const DigitalComboPreviewModal: React.FC<DigitalComboPreviewModalProps> =
       </div>
       {combo && (
         <>
-          <div
-            className={`preview-art flex-col gap-3 ${isPrintFriendly ? 'is-print-friendly-digital' : ''}`}
-            style={{ background: isPrintFriendly ? '#FFFFFF' : combo.coverBg }}
-          >
+          <div className="preview-art flex-col gap-3" style={{ background: combo.coverBg }}>
             <div className="pdf-modal-sheet-frame">
               <img
-                src={
-                  isPrintFriendly
-                    ? combo.samplePages[0] || combo.coverImage
-                    : showColoredSample
-                    ? combo.sampleColoredSvg
-                    : combo.coverImage
-                }
+                src={showColoredSample ? combo.sampleColoredSvg : combo.coverImage}
                 alt={
-                  isPrintFriendly
-                    ? `Print-friendly black-and-white sample page from ${combo.title}`
-                    : showColoredSample
+                  showColoredSample
                     ? `Colored sample page from ${combo.title}`
                     : `${combo.title} cover artwork`
                 }
                 className="pdf-modal-sheet-img"
               />
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <button
-                type="button"
-                role="switch"
-                aria-checked={isPrintFriendly}
-                className={`button text-xs py-1.5 px-3.5 whitespace-nowrap ${
-                  isPrintFriendly ? 'button-ink' : 'button-paper'
-                }`}
-                onClick={() => setIsPrintFriendly((prev) => !prev)}
-              >
-                {isPrintFriendly ? 'Print-Friendly B&W: On' : 'Print-Friendly Mode'}
-              </button>
-              {!isPrintFriendly && (
-                <button
-                  type="button"
-                  className="button button-paper text-xs py-1.5 px-3.5 whitespace-nowrap"
-                  onClick={() => setShowColoredSample((prev) => !prev)}
-                >
-                  {showColoredSample ? 'View Combo Cover' : 'Preview Colored Sample Page'}
-                </button>
-              )}
-            </div>
+            <button
+              type="button"
+              className="button button-paper text-xs py-1.5 px-3.5 whitespace-nowrap"
+              onClick={() => setShowColoredSample((prev) => !prev)}
+            >
+              {showColoredSample ? 'View Combo Cover' : 'Preview Colored Sample Page'}
+            </button>
           </div>
           <div className="preview-copy">
             <p className="eyebrow">

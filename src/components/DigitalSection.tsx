@@ -7,12 +7,9 @@ interface DigitalSectionProps {
   totalComboCount: number;
   isExpanded: boolean;
   savedIds: Set<string>;
-  bagQuantities?: Record<string, number>;
-  recentlyAddedId?: string | null;
   onToggleExpand: () => void;
   onToggleSave: (comboId: string) => void;
   onSelectCombo: (combo: DigitalComboProduct) => void;
-  onAddToBag?: (comboId: string) => void;
 }
 
 export const DigitalSection: React.FC<DigitalSectionProps> = ({
@@ -20,38 +17,25 @@ export const DigitalSection: React.FC<DigitalSectionProps> = ({
   totalComboCount,
   isExpanded,
   savedIds,
-  bagQuantities = {},
-  recentlyAddedId = null,
   onToggleExpand,
   onToggleSave,
   onSelectCombo,
-  onAddToBag,
 }) => {
   return (
     <section className="digital-showcase" id="digital" aria-labelledby="digital-section-title">
       <div className="digital-showcase-shell">
         <div className="digital-showcase-header">
-          <p className="eyebrow">
-            <svg className="icon" aria-hidden="true">
-              <use href="#spark" />
-            </svg>{' '}
-            <BrandName /> Printable Combos
-          </p>
           <h2 id="digital-section-title" className="digital-showcase-heading">
             Digital
           </h2>
-          <p className="digital-showcase-lead">
-            Instant 10-page coloring packs in crisp 300 DPI PDF — ready for kitchen-table printing
-            or tablet coloring.
-          </p>
           {totalComboCount > 4 && (
             <button
               type="button"
-              className="digital-view-more-link whitespace-nowrap"
+              className="digital-view-more-link"
               aria-expanded={isExpanded}
               onClick={onToggleExpand}
             >
-              {isExpanded ? 'View less' : `View more (${totalComboCount} packs)`}
+              {isExpanded ? 'View less' : 'View more'}
             </button>
           )}
         </div>
@@ -59,8 +43,6 @@ export const DigitalSection: React.FC<DigitalSectionProps> = ({
         <div className="digital-combo-grid">
           {combos.map((combo) => {
             const isSaved = savedIds.has(combo.id);
-            const inBagCount = bagQuantities[combo.id] || 0;
-            const isAdded = recentlyAddedId === combo.id;
             const topSamples = combo.samplePages.slice(0, 4);
             const bottomSamples = combo.samplePages.slice(4, 8);
 
@@ -121,16 +103,13 @@ export const DigitalSection: React.FC<DigitalSectionProps> = ({
                           src={combo.coverImage}
                           alt=""
                           loading="lazy"
-                          referrerPolicy="no-referrer"
                           className="digital-collage-book-art"
                         />
                         {!combo.hasEmbeddedCoverText && (
                           <div className="digital-collage-book-overlay">
                             <span className="digital-book-brand">Mama&apos;s Moon</span>
                             <strong className="digital-book-series">{combo.seriesTitle}</strong>
-                            <span className="digital-book-sub">
-                              {combo.pageCount} Digital Coloring Pages
-                            </span>
+                            <span className="digital-book-sub">{combo.pageCount} Digital Coloring Pages</span>
                           </div>
                         )}
                         <span className="digital-pages-scallop" aria-hidden="true">
@@ -180,49 +159,16 @@ export const DigitalSection: React.FC<DigitalSectionProps> = ({
                 </div>
 
                 <div className="digital-combo-meta">
-                  <div className="digital-combo-meta-row">
-                    <div>
-                      <h3>
-                        <button
-                          type="button"
-                          className="digital-combo-title-btn"
-                          onClick={() => onSelectCombo(combo)}
-                        >
-                          {combo.title}
-                        </button>
-                      </h3>
-                      <p className="digital-combo-specs">
-                        {combo.pageCount} pages &middot; {combo.ageRange}
-                      </p>
-                    </div>
-                    <p className="digital-combo-price tabular-nums">${combo.price.toFixed(2)}</p>
-                  </div>
-
-                  {onAddToBag && (
-                    <div className="digital-combo-actions">
-                      <button
-                        type="button"
-                        className={`digital-combo-bag-btn whitespace-nowrap shrink-0 ${
-                          isAdded ? 'is-added' : ''
-                        }`}
-                        aria-label={`Add ${combo.title} to Studio Bag`}
-                        onClick={() => onAddToBag(combo.id)}
-                      >
-                        {isAdded
-                          ? 'Added ✓'
-                          : inBagCount > 0
-                          ? `In Bag (${inBagCount}) · +1`
-                          : 'Add to Bag'}
-                      </button>
-                      <button
-                        type="button"
-                        className="digital-combo-peek-btn whitespace-nowrap shrink-0"
-                        onClick={() => onSelectCombo(combo)}
-                      >
-                        Preview
-                      </button>
-                    </div>
-                  )}
+                  <h3>
+                    <button
+                      type="button"
+                      className="digital-combo-title-btn"
+                      onClick={() => onSelectCombo(combo)}
+                    >
+                      {combo.title}
+                    </button>
+                  </h3>
+                  <p className="digital-combo-price tabular-nums">${combo.price.toFixed(2)}</p>
                 </div>
               </article>
             );
@@ -232,4 +178,3 @@ export const DigitalSection: React.FC<DigitalSectionProps> = ({
     </section>
   );
 };
-

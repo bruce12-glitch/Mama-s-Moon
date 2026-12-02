@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { STUDIO_PALETTE, CrayonSwatch } from '../data/moonMeshData';
-import { getPrintFriendlyStudioConfig, isEraserSwatch } from '../utils/moonMeshLogic';
+import { isEraserSwatch } from '../utils/moonMeshLogic';
 import { BrandName } from './BrandName';
 
 interface ColoringStudioModalProps {
@@ -16,9 +16,6 @@ export const ColoringStudioModal: React.FC<ColoringStudioModalProps> = ({ isOpen
   const [hasColored, setHasColored] = useState<boolean>(false);
   const [svgLoaded, setSvgLoaded] = useState<boolean>(false);
   const [isDownloading, setIsDownloading] = useState<boolean>(false);
-  const [isPrintFriendly, setIsPrintFriendly] = useState<boolean>(false);
-
-  const printConfig = getPrintFriendlyStudioConfig(isPrintFriendly);
 
   // Sync dialog open/close state
   useEffect(() => {
@@ -44,7 +41,7 @@ export const ColoringStudioModal: React.FC<ColoringStudioModalProps> = ({ isOpen
     container.textContent = 'Getting Miso’s page ready…';
     container.setAttribute('aria-busy', 'true');
 
-    fetch('./assets/miso-moon-coloring.svg')
+    fetch('/assets/miso-moon-coloring.svg')
       .then((res) => {
         if (!res.ok) throw new Error('Coloring page unavailable');
         return res.text();
@@ -78,32 +75,7 @@ export const ColoringStudioModal: React.FC<ColoringStudioModalProps> = ({ isOpen
     };
   }, [isOpen]);
 
-  const handleTogglePrintFriendly = () => {
-    setIsPrintFriendly((prev) => {
-      const next = !prev;
-      setStatusMessage(
-        next
-          ? 'Print-Friendly Mode enabled: pure white background and high-contrast black-and-white outlines.'
-          : 'Print-Friendly Mode turned off. Full color studio restored.'
-      );
-      return next;
-    });
-  };
-
-  const handlePrintPage = () => {
-    setStatusMessage(
-      isPrintFriendly
-        ? 'Opening print dialog in ink-saving Print-Friendly Mode.'
-        : 'Opening print dialog for your coloring page.'
-    );
-    window.print();
-  };
-
   const colorShape = (part: HTMLElement) => {
-    if (isPrintFriendly) {
-      setStatusMessage('Print-Friendly Mode is active. Turn it off or pick a crayon to resume coloring.');
-      return;
-    }
     const partName = part.dataset.part || 'Shape';
     const eraser = isEraserSwatch(selectedSwatch.color);
     part.style.fill = selectedSwatch.color;
@@ -159,20 +131,6 @@ export const ColoringStudioModal: React.FC<ColoringStudioModalProps> = ({ isOpen
         el.removeAttribute('role');
         el.removeAttribute('tabindex');
       });
-
-      // Apply high-contrast B&W ink-saver theme directly to exported SVG when Print-Friendly Mode is on
-      if (printConfig.enabled) {
-        clone.querySelectorAll<SVGElement>('[data-part]').forEach((part) => {
-          part.style.fill = printConfig.svgPartFill || '#FFFFFF';
-          part.setAttribute('fill', printConfig.svgPartFill || '#FFFFFF');
-          part.removeAttribute('stroke');
-        });
-        clone.querySelectorAll<SVGElement>('path[pointer-events="none"]').forEach((outline) => {
-          outline.style.fill = printConfig.svgOutlineFill;
-          outline.setAttribute('fill', printConfig.svgOutlineFill);
-        });
-      }
-
       const svgBlob = new Blob([new XMLSerializer().serializeToString(clone)], {
         type: 'image/svg+xml;charset=utf-8',
       });
@@ -201,16 +159,12 @@ export const ColoringStudioModal: React.FC<ColoringStudioModalProps> = ({ isOpen
       const pngUrl = URL.createObjectURL(pngBlob);
       const link = document.createElement('a');
       link.href = pngUrl;
-      link.download = printConfig.pngFilename;
+      link.download = 'miso-and-the-moon.png';
       document.body.append(link);
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(pngUrl), 4000);
-      setStatusMessage(
-        printConfig.enabled
-          ? 'Your print-friendly B&W page is saved as a PNG in your downloads.'
-          : 'Your page is saved as a PNG in your downloads.'
-      );
+      setStatusMessage('Your page is saved as a PNG in your downloads.');
     } catch {
       setStatusMessage('The PNG couldn’t be made. You can still print the blank page below.');
     } finally {
@@ -223,8 +177,7 @@ export const ColoringStudioModal: React.FC<ColoringStudioModalProps> = ({ isOpen
     <dialog
       ref={dialogRef}
       id="color-dialog"
-      className={`dialog color-dialog ${isPrintFriendly ? 'is-print-friendly' : ''}`}
-      data-print-friendly={isPrintFriendly ? 'true' : 'false'}
+      className="dialog color-dialog"
       aria-labelledby="studio-title"
       onClose={onClose}
     >
@@ -254,37 +207,12 @@ export const ColoringStudioModal: React.FC<ColoringStudioModalProps> = ({ isOpen
         <div
           ref={canvasContainerRef}
           id="color-canvas"
-          className={`color-canvas ${isPrintFriendly ? 'is-print-friendly' : ''}`}
-          data-print-friendly={isPrintFriendly ? 'true' : 'false'}
-          style={{
-            backgroundColor: printConfig.canvasBackground,
-            borderColor: printConfig.canvasBorderColor,
-          }}
+          className="color-canvas"
           onClick={handleCanvasClick}
           onKeyDown={handleCanvasKeyDown}
         />
         <div className="studio-controls">
-          {/* Print-Friendly Mode Toggle (Digital SVG Ink-Saver) */}
-          <div className="studio-print-toggle-card">
-            <button
-              type="button"
-              id="print-friendly-toggle"
-              role="switch"
-              aria-checked={isPrintFriendly}
-              className={`studio-print-switch ${isPrintFriendly ? 'is-on' : ''}`}
-              onClick={handleTogglePrintFriendly}
-            >
-              <span className="studio-print-switch-copy">
-                <span className="studio-print-switch-title">{printConfig.toggleLabel}</span>
-                <span className="studio-print-switch-sub">{printConfig.helperText}</span>
-              </span>
-              <span className="studio-print-switch-track" aria-hidden="true">
-                <span className="studio-print-switch-thumb" />
-              </span>
-            </button>
-          </div>
-
-          <fieldset className={`palette-field ${isPrintFriendly ? 'is-muted' : ''}`}>
+          <fieldset className="palette-field">
             <legend>Pick a crayon</legend>
             <div className="palette" role="group" aria-label="Crayon colors">
               {STUDIO_PALETTE.map((swatch) => {
@@ -300,12 +228,7 @@ export const ColoringStudioModal: React.FC<ColoringStudioModalProps> = ({ isOpen
                     title={`${swatch.label} (${swatch.role})`}
                     onClick={() => {
                       setSelectedSwatch(swatch);
-                      if (isPrintFriendly) {
-                        setIsPrintFriendly(false);
-                        setStatusMessage(`${swatch.label} selected. Print-Friendly Mode turned off.`);
-                      } else {
-                        setStatusMessage(`${swatch.label} selected.`);
-                      }
+                      setStatusMessage(`${swatch.label} selected.`);
                     }}
                   />
                 );
@@ -313,30 +236,18 @@ export const ColoringStudioModal: React.FC<ColoringStudioModalProps> = ({ isOpen
             </div>
           </fieldset>
           {svgLoaded && (
-            <div className="studio-action-stack">
-              <button
-                className={`button studio-action whitespace-nowrap ${
-                  isPrintFriendly ? 'button-ink' : 'button-paper'
-                }`}
-                id="print-art"
-                type="button"
-                onClick={handlePrintPage}
-              >
-                {isPrintFriendly ? 'Print B&W page' : 'Print this page'}
-              </button>
-              <button
-                className="button button-paper studio-action whitespace-nowrap"
-                id="download-art"
-                type="button"
-                disabled={isDownloading}
-                onClick={handleDownloadPng}
-              >
-                <svg className="icon" aria-hidden="true">
-                  <use href="#download" />
-                </svg>{' '}
-                {isPrintFriendly ? 'Save B&W PNG' : 'Save my page'}
-              </button>
-            </div>
+            <button
+              className="button button-paper studio-action whitespace-nowrap"
+              id="download-art"
+              type="button"
+              disabled={isDownloading}
+              onClick={handleDownloadPng}
+            >
+              <svg className="icon" aria-hidden="true">
+                <use href="#download" />
+              </svg>{' '}
+              Save my page
+            </button>
           )}
           <button
             className="text-link studio-action"
@@ -349,7 +260,7 @@ export const ColoringStudioModal: React.FC<ColoringStudioModalProps> = ({ isOpen
           </button>
           <a
             className="text-link studio-action"
-            href="./assets/miso-moon-coloring.pdf"
+            href="/assets/miso-moon-coloring.pdf"
             download
           >
             <svg className="icon" aria-hidden="true">

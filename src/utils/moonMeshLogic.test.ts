@@ -20,8 +20,6 @@ import {
   isNewArrival,
   getHeroTrimPalette,
   getHeroSlideTransitionState,
-  getActiveNavSection,
-  getPrintFriendlyStudioConfig,
 } from './moonMeshLogic';
 import {
   HERO_SLIDES,
@@ -119,24 +117,22 @@ test('isEraserSwatch identifies eraser hex codes', () => {
   assert.equal(isEraserSwatch('#FFC81E'), false);
 });
 
-test('HERO_SLIDES includes Christmas, Winter Village Tabletop, Winter Village Editorial, and Grand Opening book showcase slides', () => {
+test('HERO_SLIDES includes Christmas, Winter Village, and Grand Opening book showcase slides', () => {
   assert.equal(HERO_SLIDES[0].id, 'christmas-book-showcase');
-  assert.equal(HERO_SLIDES[0].image, './assets/aistudio/image_ae411272.png');
+  assert.equal(HERO_SLIDES[0].image, '/assets/aistudio/image_ae411272.png');
   assert.equal(HERO_SLIDES[0].layout, 'book-showcase');
-  assert.equal(HERO_SLIDES[1].id, 'winter-village-full-banner');
-  assert.equal(HERO_SLIDES[1].image, './assets/hero-winter-village-panoramic.jpg');
-  assert.equal(HERO_SLIDES[2].id, 'winter-village-showcase');
-  assert.ok(HERO_SLIDES[2].image.startsWith('./assets/hero-winter-village-editorial.jpg'));
-  assert.equal(HERO_SLIDES[3].id, 'book-showcase');
-  assert.ok(HERO_SLIDES[3].image.startsWith('./assets/hero-book-showcase.png'));
+  assert.equal(HERO_SLIDES[1].id, 'winter-village-showcase');
+  assert.ok(HERO_SLIDES[1].image.startsWith('/assets/hero-winter-village.jpg'));
+  assert.equal(HERO_SLIDES[2].id, 'book-showcase');
+  assert.ok(HERO_SLIDES[2].image.startsWith('/assets/hero-book-showcase.png'));
 });
 
 test('BOOKS catalog contains The Little Moon Picnic and Christmas & New Year with valid cover paths', () => {
   assert.equal(BOOKS.length, 2);
   assert.equal(BOOKS[0].id, 'little-moon-picnic');
-  assert.ok(BOOKS[0].coverImage.startsWith('./assets/the-little-moon-picnic-book.png'));
+  assert.ok(BOOKS[0].coverImage.startsWith('/assets/the-little-moon-picnic-book.png'));
   assert.equal(BOOKS[1].id, 'christmas-new-year');
-  assert.ok(BOOKS[1].coverImage.startsWith('./assets/christmas-new-year-book.png'));
+  assert.ok(BOOKS[1].coverImage.startsWith('/assets/christmas-new-year-book.png'));
 });
 
 test('getForestAudioUiState switches between speaker and muted states accurately', () => {
@@ -398,51 +394,16 @@ test('getHeroTrimPalette returns warm Mama’s Moon woven trim colors for every 
   assert.equal(fallback.base, getHeroTrimPalette('christmas-book-showcase').base);
 });
 
-test('getHeroSlideTransitionState returns active, exiting, and inactive states cleanly', () => {
+test('getHeroSlideTransitionState distinguishes active, exiting, and idle carousel slides', () => {
+  assert.equal(getHeroSlideTransitionState(0, 0, null), 'active');
+  assert.equal(getHeroSlideTransitionState(1, 0, null), 'idle');
+
   assert.equal(getHeroSlideTransitionState(2, 2, 1), 'active');
   assert.equal(getHeroSlideTransitionState(1, 2, 1), 'exiting');
-  assert.equal(getHeroSlideTransitionState(0, 2, 1), 'inactive');
-  assert.equal(getHeroSlideTransitionState(1, 1, 1), 'active');
-  assert.equal(getHeroSlideTransitionState(0, 1, null), 'inactive');
+  assert.equal(getHeroSlideTransitionState(0, 2, 1), 'idle');
+
+  assert.equal(getHeroSlideTransitionState(2, 2, 2), 'active');
 });
 
-test('getActiveNavSection resolves the current visible section based on scroll position', () => {
-  const sections = [
-    { id: 'books', top: 600 },
-    { id: 'digital', top: 1400 },
-    { id: 'collections', top: 2200 },
-  ];
-  assert.equal(getActiveNavSection(100, sections, 180), null);
-  assert.equal(getActiveNavSection(450, sections, 180), 'books');
-  assert.equal(getActiveNavSection(1250, sections, 180), 'digital');
-  assert.equal(getActiveNavSection(2500, sections, 180), 'collections');
-  assert.equal(getActiveNavSection(500, [], 180), null);
-});
 
-test('getPrintFriendlyStudioConfig switches digital SVG coloring studio to pure white B&W ink-saver mode', () => {
-  const standard = getPrintFriendlyStudioConfig(false);
-  assert.equal(standard.enabled, false);
-  assert.equal(standard.canvasBackground, '#FFFDF7');
-  assert.equal(standard.svgPartFill, null);
-  assert.equal(standard.pngFilename, 'miso-and-the-moon.png');
 
-  const printFriendly = getPrintFriendlyStudioConfig(true);
-  assert.equal(printFriendly.enabled, true);
-  assert.equal(printFriendly.canvasBackground, '#FFFFFF');
-  assert.equal(printFriendly.canvasBorderColor, '#000000');
-  assert.equal(printFriendly.svgBackgroundFill, '#FFFFFF');
-  assert.equal(printFriendly.svgPartFill, '#FFFFFF');
-  assert.equal(printFriendly.svgOutlineFill, '#000000');
-  assert.equal(printFriendly.pngFilename, 'miso-and-the-moon-print-friendly.png');
-});
-
-test('HERO_SLIDES includes the dedicated Winter Village tabletop banner slide with its local asset', () => {
-  const bannerSlide = HERO_SLIDES.find((s) => s.id === 'winter-village-full-banner');
-  assert.ok(bannerSlide, 'Expected winter-village-full-banner slide in HERO_SLIDES');
-  assert.equal(bannerSlide?.image, './assets/hero-winter-village-panoramic.jpg');
-  assert.equal(bannerSlide?.bookId, 'christmas-new-year');
-  const trim = getHeroTrimPalette('winter-village-full-banner');
-  assert.equal(trim.base, '#e5b855');
-  const editorialTrim = getHeroTrimPalette('winter-village-showcase');
-  assert.equal(editorialTrim.base, '#6c98c2');
-});
