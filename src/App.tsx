@@ -71,7 +71,7 @@ const VALID_WISHLIST_IDS = new Set([
 ]);
 
 const STICKER_FILTER_TABS: { id: StickerCategory; label: string }[] = [
-  { id: 'all', label: 'All Stickers (4)' },
+  { id: 'all', label: `All Stickers (${STICKER_COLLECTIONS.length})` },
   { id: 'die-cut', label: 'Die-Cut Vinyl Packs' },
   { id: 'sheet', label: 'Kiss-Cut Sheets' },
   { id: 'bundle', label: 'Collector Bundles' },
